@@ -1,0 +1,524 @@
+{
+  "info": {
+    "name": "AI Agent Platform API",
+    "description": "Complete API collection for the AI Agent Platform including agent management, chat sessions, messaging, and voice interactions",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "agent_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "session_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "message_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Agents",
+      "item": [
+        {
+          "name": "List All Agents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/agents/",
+              "host": ["{{base_url}}"],
+              "path": ["agents", ""]
+            },
+            "description": "Get a list of all AI agents"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('agent_id', jsonData.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Customer Support Agent\",\n  \"prompt\": \"You are a helpful and friendly customer support assistant. Answer questions about products, orders, and returns. Be professional and empathetic.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/agents/",
+              "host": ["{{base_url}}"],
+              "path": ["agents", ""]
+            },
+            "description": "Create a new AI agent with a name and system prompt"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Agent Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/agents/{{agent_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["agents", "{{agent_id}}", ""]
+            },
+            "description": "Get details of a specific agent"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Agent",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Customer Support Agent (Updated)\",\n  \"prompt\": \"You are an expert customer support assistant with deep knowledge of our products. Be helpful, professional, and provide detailed answers.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/agents/{{agent_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["agents", "{{agent_id}}", ""]
+            },
+            "description": "Update an existing agent"
+          },
+          "response": []
+        },
+        {
+          "name": "Partial Update Agent",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Support Agent v2\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/agents/{{agent_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["agents", "{{agent_id}}", ""]
+            },
+            "description": "Partially update an agent (e.g., only name or only prompt)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Agent",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/agents/{{agent_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["agents", "{{agent_id}}", ""]
+            },
+            "description": "Delete an agent (Warning: This will delete all associated sessions and messages)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Chat Sessions",
+      "item": [
+        {
+          "name": "List All Sessions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sessions/",
+              "host": ["{{base_url}}"],
+              "path": ["sessions", ""]
+            },
+            "description": "Get a list of all chat sessions"
+          },
+          "response": []
+        },
+        {
+          "name": "List Sessions by Agent",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sessions/?agent={{agent_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["sessions", ""],
+              "query": [
+                {
+                  "key": "agent",
+                  "value": "{{agent_id}}"
+                }
+              ]
+            },
+            "description": "Get all sessions for a specific agent"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('session_id', jsonData.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agent\": \"{{agent_id}}\",\n  \"title\": \"Customer Support Chat\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/sessions/",
+              "host": ["{{base_url}}"],
+              "path": ["sessions", ""]
+            },
+            "description": "Create a new chat session for an agent"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Session Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sessions/{{session_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["sessions", "{{session_id}}", ""]
+            },
+            "description": "Get session details with all messages"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Session",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sessions/{{session_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["sessions", "{{session_id}}", ""]
+            },
+            "description": "Delete a chat session"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Messaging",
+      "item": [
+        {
+          "name": "Send Text Message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.user_message) {",
+                  "        pm.collectionVariables.set('message_id', jsonData.user_message.id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Hello! I need help with my recent order. Can you help me track it?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/sessions/{{session_id}}/send_message/",
+              "host": ["{{base_url}}"],
+              "path": ["sessions", "{{session_id}}", "send_message", ""]
+            },
+            "description": "Send a text message to the agent and receive a response"
+          },
+          "response": []
+        },
+        {
+          "name": "Send Voice Message",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "audio",
+                  "type": "file",
+                  "src": "path/to/your/audio/file.wav",
+                  "description": "Audio file (WAV, MP3, M4A, etc.)"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/sessions/{{session_id}}/send_voice_message/",
+              "host": ["{{base_url}}"],
+              "path": ["sessions", "{{session_id}}", "send_voice_message", ""]
+            },
+            "description": "Send a voice message. Audio will be transcribed, processed, and a voice response will be returned."
+          },
+          "response": []
+        },
+        {
+          "name": "List All Messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/messages/",
+              "host": ["{{base_url}}"],
+              "path": ["messages", ""]
+            },
+            "description": "Get a list of all messages"
+          },
+          "response": []
+        },
+        {
+          "name": "List Messages by Session",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/messages/?session={{session_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["messages", ""],
+              "query": [
+                {
+                  "key": "session",
+                  "value": "{{session_id}}"
+                }
+              ]
+            },
+            "description": "Get all messages for a specific session"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Message Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/messages/{{message_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["messages", "{{message_id}}", ""]
+            },
+            "description": "Get details of a specific message"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Example Flow",
+      "item": [
+        {
+          "name": "1. Create Technical Support Agent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('agent_id', jsonData.id);",
+                  "    console.log('Created agent with ID: ' + jsonData.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Technical Support Agent\",\n  \"prompt\": \"You are an expert technical support agent. Help users troubleshoot technical issues with patience and clarity. Provide step-by-step solutions.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/agents/",
+              "host": ["{{base_url}}"],
+              "path": ["agents", ""]
+            },
+            "description": "Step 1: Create an agent"
+          },
+          "response": []
+        },
+        {
+          "name": "2. Create Chat Session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.collectionVariables.set('session_id', jsonData.id);",
+                  "    console.log('Created session with ID: ' + jsonData.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agent\": \"{{agent_id}}\",\n  \"title\": \"WiFi Connection Issue\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/sessions/",
+              "host": ["{{base_url}}"],
+              "path": ["sessions", ""]
+            },
+            "description": "Step 2: Create a session for the agent"
+          },
+          "response": []
+        },
+        {
+          "name": "3. Send First Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"My WiFi keeps disconnecting every few minutes. What should I do?\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/sessions/{{session_id}}/send_message/",
+              "host": ["{{base_url}}"],
+              "path": ["sessions", "{{session_id}}", "send_message", ""]
+            },
+            "description": "Step 3: Send a message to the agent"
+          },
+          "response": []
+        },
+        {
+          "name": "4. Send Follow-up Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"I tried restarting the router but it didn't help.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/sessions/{{session_id}}/send_message/",
+              "host": ["{{base_url}}"],
+              "path": ["sessions", "{{session_id}}", "send_message", ""]
+            },
+            "description": "Step 4: Continue the conversation"
+          },
+          "response": []
+        },
+        {
+          "name": "5. View Session History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/sessions/{{session_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["sessions", "{{session_id}}", ""]
+            },
+            "description": "Step 5: View the entire conversation history"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
+
